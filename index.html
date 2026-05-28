@@ -1,0 +1,4085 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Momozi faz 26</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      overflow:hidden;
+    }
+
+
+    body.tela-inicial{
+      background:black;
+      color:#00ff66;
+      height:100vh;
+      font-family: 'Press Start 2P', cursive;
+    }
+
+    body.tela-inicial::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.03),
+        rgba(255,255,255,0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events:none;
+      opacity:0.15;
+    }
+
+    body.tela-inicial::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:radial-gradient(circle, transparent 60%, rgba(0,0,0,0.7));
+      pointer-events:none;
+    }
+
+    .container{
+      width:100%;
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      position:relative;
+      padding:40px;
+    }
+
+    .terminal{
+      position:absolute;
+      top:50px;
+      left:50px;
+      font-size:12px;
+      line-height:2;
+      color:#00ff66;
+      text-shadow:0 0 8px #00ff66;
+    }
+
+    .terminal-line{
+      opacity:0;
+      animation:fadeIn 0.4s forwards;
+    }
+
+    .terminal-line:nth-child(1){ animation-delay:0.5s; }
+    .terminal-line:nth-child(2){ animation-delay:1.2s; }
+    .terminal-line:nth-child(3){ animation-delay:1.9s; }
+    .terminal-line:nth-child(4){ animation-delay:2.6s; }
+
+    @keyframes fadeIn{
+      to{
+        opacity:1;
+      }
+    }
+
+    .main{
+      text-align:center;
+      margin-top:80px;
+    }
+
+    .title{
+      font-size:28px;
+      line-height:1.8;
+      margin-bottom:60px;
+      text-shadow:0 0 15px #00ff66;
+      animation:flicker 2s infinite;
+    }
+
+    @keyframes flicker{
+      0%,18%,22%,25%,53%,57%,100%{
+        opacity:1;
+      }
+
+      20%,24%,55%{
+        opacity:0.4;
+      }
+    }
+
+    .binary-input{
+      display:flex;
+      gap:15px;
+      justify-content:center;
+      margin-bottom:30px;
+    }
+
+    .box{
+      width:70px;
+      height:90px;
+      border:3px solid #00ff66;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:40px;
+      text-shadow:0 0 10px #00ff66;
+      box-shadow:0 0 10px rgba(0,255,100,0.5);
+      position:relative;
+    }
+
+    .active::after{
+      content:"";
+      position:absolute;
+      width:3px;
+      height:45px;
+      background:#00ff66;
+      animation:blink 0.8s infinite;
+    }
+
+    @keyframes blink{
+      50%{
+        opacity:0;
+      }
+    }
+
+    .instructions{
+      margin-top:10px;
+      font-size:12px;
+      line-height:2;
+      opacity:0.7;
+    }
+
+    .hint-btn{
+      position:absolute;
+      bottom:40px;
+      right:40px;
+      width:60px;
+      height:60px;
+      border:2px solid #00ff66;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      cursor:pointer;
+      font-size:22px;
+      transition:0.2s;
+      animation:float 2s infinite ease-in-out;
+    }
+
+    @keyframes float{
+      50%{
+        transform:translateY(-5px);
+      }
+    }
+
+    .hint-btn:hover{
+      background:#00ff66;
+      color:black;
+    }
+
+    .popup{
+      position:absolute;
+      bottom:120px;
+      right:40px;
+      width:320px;
+      background:black;
+      border:2px solid #00ff66;
+      padding:20px;
+      display:none;
+      font-size:12px;
+      line-height:2;
+      box-shadow:0 0 20px rgba(0,255,100,0.4);
+    }
+
+    .lives{
+      position:absolute;
+      bottom:40px;
+      left:40px;
+      font-size:14px;
+      display:flex;
+      gap:15px;
+      align-items:center;
+    }
+
+    .hearts{
+      color:#00ff66;
+      letter-spacing:5px;
+    }
+
+    .error{
+      animation:errorFlash 0.4s;
+    }
+
+    @keyframes errorFlash{
+      0%{
+        background:black;
+      }
+
+      50%{
+        background:#3a0000;
+      }
+
+      100%{
+        background:black;
+      }
+    }
+
+    .access-denied{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      font-size:40px;
+      color:red;
+      opacity:0;
+      text-shadow:0 0 20px red;
+      pointer-events:none;
+    }
+
+    .showDenied{
+      animation:showDenied 1s;
+    }
+
+    @keyframes showDenied{
+      0%{
+        opacity:0;
+        transform:translate(-50%,-50%) scale(0.7);
+      }
+
+      50%{
+        opacity:1;
+        transform:translate(-50%,-50%) scale(1);
+      }
+
+      100%{
+        opacity:0;
+      }
+    }
+
+    .success-screen{
+      position:fixed;
+      inset:0;
+      background:black;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
+      opacity:0;
+      pointer-events:none;
+      transition:1s;
+      display:none;
+    }
+
+    .success-screen.show{
+      opacity:1;
+      pointer-events:auto;
+      display:flex;
+    }
+
+    .success-msg{
+      position:fixed;
+      top:30px;
+      left:50%;
+      transform:translateX(-50%);
+      background:#00ff66;
+      color:black;
+      padding:15px 30px;
+      border-radius:8px;
+      display:none;
+      font-weight:bold;
+      z-index:9999;
+    }
+
+    .lock{
+      font-size:120px;
+      animation:pulse 1s infinite;
+    }
+
+    @keyframes pulse{
+      50%{
+        transform:scale(1.1);
+      }
+    }
+
+    .success-text{
+      margin-top:30px;
+      font-size:22px;
+      text-shadow:0 0 10px #00ff66;
+    }
+
+    body.tela-captcha{
+      background:#f2f2f2;
+      font-family:Arial, Helvetica, sans-serif;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .captcha-box{
+      width:380px;
+      background:white;
+      border:1px solid #d3d3d3;
+      border-radius:4px;
+      padding:16px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .captcha-header{
+      background:#1a73e8;
+      color:white;
+      padding:18px;
+      margin-bottom:10px;
+    }
+
+    .captcha-header p{
+      font-size:14px;
+      margin-bottom:10px;
+    }
+
+    .captcha-header h2{
+      font-size:28px;
+      line-height:1.3;
+      font-weight:bold;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:3px;
+      margin-bottom:15px;
+    }
+
+    .image{
+      position:relative;
+      width:100%;
+      aspect-ratio:1/1;
+      overflow:hidden;
+      cursor:pointer;
+      border:3px solid transparent;
+    }
+
+    .image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      user-select:none;
+    }
+
+    .image.selected{
+      border:3px solid #1a73e8;
+    }
+
+    .check{
+      position:absolute;
+      top:5px;
+      right:5px;
+      width:24px;
+      height:24px;
+      background:#1a73e8;
+      color:white;
+      border-radius:50%;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      font-size:14px;
+      font-weight:bold;
+    }
+
+    .image.selected .check{
+      display:flex;
+    }
+
+    .bottom{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .verify-btn{
+      background:#1a73e8;
+      color:white;
+      border:none;
+      padding:12px 22px;
+      font-size:14px;
+      cursor:pointer;
+      border-radius:4px;
+    }
+
+    .verify-btn:hover{
+      background:#1666c1;
+    }
+
+    .recaptcha{
+      font-size:12px;
+      color:#777;
+      text-align:right;
+    }
+
+    .error{
+      position:fixed;
+      top:30px;
+      background:#ff4d4d;
+      color:white;
+      padding:15px 30px;
+      border-radius:8px;
+      font-weight:bold;
+      display:none;
+      animation:shake 0.4s;
+    }
+
+    @keyframes shake{
+      0%{ transform:translateX(0); }
+      25%{ transform:translateX(-10px); }
+      50%{ transform:translateX(10px); }
+      75%{ transform:translateX(-10px); }
+      100%{ transform:translateX(0); }
+    }
+
+    .success-screen{
+      position:fixed;
+      inset:0;
+      background:black;
+      color:#00ff66;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
+      opacity:0;
+      pointer-events:none;
+      transition:1s;
+      font-family:Arial;
+    }
+
+    .success-screen.show{
+      opacity:1;
+    }
+
+    .success-screen h1{
+      font-size:40px;
+      margin-bottom:20px;
+    }
+
+    .success-msg{
+  position:fixed;
+  top:30px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#00ff66;
+  color:black;
+  padding:15px 30px;
+  border-radius:8px;
+  display:none;
+  font-weight:bold;
+  z-index:9999;
+    }
+   .avatar-container{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:20px;
+  background:black;
+  color:#00ff66;
+  font-family:'Press Start 2P', cursive;
+    }
+
+    .avatar-grid{
+  display:flex;
+  gap:20px;
+    }
+
+    .avatar{
+    width:120px;
+    height:120px;
+    border:3px solid #00ff66;
+    cursor:pointer;
+    transition:0.2s;
+    }
+
+    .avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+    }
+
+    .avatar.selected{
+  transform:scale(1.1);
+  box-shadow:0 0 15px #00ff66;
+    }
+
+    #startBtn{
+  padding:10px 20px;
+  border:2px solid #00ff66;
+  background:black;
+  color:#00ff66;
+  cursor:pointer;
+    } 
+
+    .crossword-paper{
+  height:100vh;
+  background:white;
+  color:black;
+  font-family: "Times New Roman", serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+}
+
+.grid-crossword{
+  display:grid;
+  grid-template-columns:repeat(11, 28px);
+  grid-template-rows:repeat(11, 28px);
+  gap:2px;
+  background: white;
+  padding:10px;
+}
+
+.cell{
+  width:28px;
+  height:28px;
+  text-align:center;
+  font-size:14px;
+  border:1px solid black;
+  text-transform:uppercase;
+  background:white;
+}
+
+.block{
+  background:black;
+}
+
+.clues{
+  width:80%;
+  max-width:600px;
+  font-family: "Times New Roman", serif;
+  font-size:14px;
+  color:black;
+  border:1px solid black;
+  padding:10px;
+  margin-bottom:20px;
+}
+
+.clues h2{
+  text-align:center;
+  font-size:18px;
+  margin-bottom:10px;
+  letter-spacing:2px;
+}
+
+.clues p{
+  margin:4px 0;
+}
+
+.cell-wrap{
+  position:relative;
+  width:30px;
+  height:30px;
+}
+
+.cell-wrap input{
+  width:100%;
+  height:100%;
+  text-align:center;
+  border:1px solid black;
+  font-size:14px;
+  text-transform:uppercase;
+  background:white;
+}
+
+.cell-number{
+  position:absolute;
+  top:0px;
+  left:2px;
+  font-size:8px;
+  color:black;
+}
+
+#grid {
+  display: grid;
+  grid-template-columns: repeat(13, 30px);
+  grid-template-rows: repeat(13, 30px);
+  gap: 2px;
+}
+
+.reward-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  z-index:2147483647;
+  position:fixed !important;
+
+  opacity:0;
+  pointer-events:none;
+
+  transition:0.5s;
+}
+
+.reward-overlay.reward-visible{
+  opacity:1;
+}
+
+.reward-glow{
+  position:absolute;
+
+  width:500px;
+  height:500px;
+
+  background:radial-gradient(
+    circle,
+    rgba(255,220,80,0.9) 0%,
+    rgba(255,220,80,0.2) 40%,
+    transparent 70%
+  );
+
+  filter:blur(40px);
+}
+
+.reward-text{
+  position:relative;
+
+  text-align:center;
+
+  line-height:1.1;
+
+  font-family:Arial Black, sans-serif;
+
+  font-size:72px;
+
+  z-index:2;
+
+  transform:scale(0.7);
+
+  animation:popIn 0.6s forwards;
+}
+
+.reward-text span{
+  display:inline-block;
+
+  margin:0 2px;
+
+  color:white;
+
+  text-shadow:
+    4px 4px 0 #000,
+    8px 8px 0 rgba(0,0,0,0.25);
+
+  image-rendering:pixelated;
+}
+
+/* cores alternadas */
+.reward-text span:nth-child(6n+1){ color:#ff4d6d; }
+.reward-text span:nth-child(6n+2){ color:#ffd166; }
+.reward-text span:nth-child(6n+3){ color:#06d6a0; }
+.reward-text span:nth-child(6n+4){ color:#4cc9f0; }
+.reward-text span:nth-child(6n+5){ color:#9b5de5; }
+.reward-text span:nth-child(6n+6){ color:#f77f00; }
+
+@keyframes popIn{
+
+  0%{
+    transform:scale(0.3) rotate(-4deg);
+    opacity:0;
+  }
+
+  60%{
+    transform:scale(1.08) rotate(2deg);
+  }
+
+  100%{
+    transform:scale(1);
+    opacity:1;
+  }
+}
+
+.reward-page{
+
+  height:100vh;
+
+  background:#f8f5ef;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-evenly;
+
+  padding:30px 20px;
+
+  overflow:hidden;
+}
+
+.intro-text{
+
+  text-align:center;
+
+  font-family:"Palatino Linotype", serif;
+
+  font-size:clamp(18px, 2.2vw, 28px);
+
+  font-weight:normal;
+
+  line-height:1.8;
+
+  color:#5a5a5a;
+
+  margin-bottom:10px;
+
+  opacity:0;
+
+  transform:translateY(20px);
+
+  animation:fadeUp 1.5s forwards;
+}
+
+.memory-wall{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:18px;
+
+  max-width:1000px;
+
+  margin-bottom:10px;
+  transform:scale(0.92);
+}
+
+.photo{
+  width:220px;
+
+  background:white;
+
+  padding:8px 8px 12px 8px;
+
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+
+  transform:rotate(-2deg) scale(0.8);
+
+  opacity:0;
+
+  transition:0.4s;
+
+  border:1px solid #ddd;
+}
+
+.photo img{
+  width:100%;
+  height:240px;
+  object-fit:cover;
+
+  margin-bottom:12px;
+}
+
+.photo p{
+  font-size:15px;
+  text-align:center;
+  line-height:1.4;
+
+  color:#333;
+}
+
+.polaroid2{
+  transform:rotate(3deg) scale(0.8);
+}
+
+.polaroid3{
+  transform:rotate(-4deg) scale(0.8);
+}
+
+.polaroid4{
+  transform:rotate(2deg) scale(0.8);
+}
+
+.photo.show{
+  opacity:1;
+  transform:rotate(0deg) scale(1);
+}
+
+.final-message{
+
+  text-align:center;
+
+  font-family:"Palatino Linotype", serif;
+
+  font-size:clamp(18px, 2.2vw, 28px);
+
+  font-weight:normal;
+
+  line-height:1.8;
+
+  color:#5a5a5a;
+
+  margin-bottom:10px;
+
+  opacity:0;
+
+  transform:translateY(20px);
+
+  animation:fadeUp 1.5s forwards;
+}
+
+.final-message.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.end-btn{
+
+  border:1px solid #8b7d6b;
+
+  background:#f3eee5;
+
+  color:#5a5248;
+
+  font-family:"Palatino Linotype", serif;
+
+  font-size:20px;
+
+  letter-spacing:1px;
+
+  padding:14px 34px;
+
+  border-radius:40px;
+
+  cursor:pointer;
+
+  opacity:0;
+
+  transition:0.4s ease;
+
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.08);
+
+}
+
+.end-btn.show{
+  opacity:1;
+}
+
+.end-btn:hover{
+
+  transform:translateY(-2px) scale(1.03);
+
+  background:#ebe3d7;
+
+  box-shadow:
+    0 8px 18px rgba(0,0,0,0.12);
+}
+
+@keyframes fadeUp{
+
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.quiz-container{
+
+  width:100%;
+  height:100vh;
+
+  background:
+  radial-gradient(circle at top, #244fcf, #08133d);
+
+  display:flex;
+  flex-direction:column;
+
+  justify-content:center;
+  align-items:center;
+
+  padding:20px;
+
+  font-family:"Trebuchet MS", sans-serif;
+
+}
+
+.quiz-top{
+
+  width:900px;
+  max-width:95%;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  margin-bottom:25px;
+}
+
+.quiz-title{
+
+  color:#ffd54a;
+
+  font-family:Impact, sans-serif;
+  font-size:34px;
+  font-weight:bold;
+
+  letter-spacing:2px;
+}
+
+.quiz-lives{
+
+  font-size:30px;
+}
+
+.question-box{
+
+  width:900px;
+  max-width:95%;
+
+  background:#ffd54a;
+
+  border:4px solid #ffef9b;
+
+  color:#111;
+
+  border-radius:20px;
+
+  padding:35px;
+
+  text-align:center;
+
+  font-family: Impact, sans-serif;
+
+  font-size:34px;
+
+  line-height:1.5;
+
+  margin-bottom:35px;
+
+  box-shadow:
+  0 0 25px rgba(255,215,0,0.4);
+}
+
+.answers-grid{
+
+  width:900px;
+  max-width:95%;
+
+  display:grid;
+
+  grid-template-columns:1fr 1fr;
+
+  gap:22px;
+}
+
+.answer{
+
+  background:#ffd54a;
+
+  border:3px solid #fff1a8;
+
+  color:#111;
+
+  padding:28px;
+
+  border-radius:18px;
+
+  cursor:pointer;
+
+  font-family: Impact, sans-serif;
+
+  font-size:24px;
+  font-weight:normal;
+
+  transition:0.3s;
+}
+
+.answer:hover{
+
+  transform:scale(1.03);
+
+  box-shadow:
+  0 0 20px rgba(255,215,0,0.5);
+}
+
+.answer.correct{
+
+  background:#59ff7d;
+
+  box-shadow:
+  0 0 30px #59ff7d;
+}
+
+.answer.wrong{
+
+  background:#ff5c5c;
+
+  box-shadow:
+  0 0 30px #ff5c5c;
+}
+
+.quiz-feedback{
+
+  position:fixed;
+
+  inset:0;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  font-size:90px;
+  font-weight:bold;
+
+  font-family:"Press Start 2P", cursive;
+
+  opacity:0;
+
+  pointer-events:none;
+
+  transition:0.4s;
+
+  z-index:9999;
+}
+
+.quiz-feedback.show{
+  opacity:1;
+}
+
+.quiz-feedback.correct{
+  color:#59ff7d;
+  text-shadow:
+  0 0 25px #59ff7d;
+}
+
+.quiz-feedback.wrong{
+  color:#ff5c5c;
+  text-shadow:
+  0 0 25px #ff5c5c;
+}
+
+.flash-red{
+  animation:flashRed 0.4s;
+}
+
+@keyframes flashRed{
+
+  0%{
+    background:red;
+  }
+
+  100%{
+    background:transparent;
+  }
+}
+
+.gameover-container{
+
+  width:100%;
+  height:100vh;
+
+  background:
+  linear-gradient(to bottom, #5da9ff, #2c5ec9);
+
+  display:flex;
+  flex-direction:column;
+
+  justify-content:center;
+  align-items:center;
+
+  font-family:"Press Start 2P", cursive;
+
+  overflow:hidden;
+}
+
+.gameover-title{
+
+  font-size:72px;
+
+  color:#ffdb4d;
+
+  text-shadow:
+  6px 6px #c43d3d;
+
+  margin-bottom:50px;
+}
+
+.gameover-sub{
+
+  font-size:24px;
+
+  color:white;
+
+  margin-bottom:50px;
+
+  text-align:center;
+
+  line-height:1.8;
+}
+
+.gameover-buttons{
+
+  display:flex;
+
+  gap:30px;
+
+  position:relative;
+}
+
+.go-btn{
+
+  border:none;
+
+  padding:18px 40px;
+
+  font-size:22px;
+
+  font-family:"Press Start 2P", cursive;
+
+  cursor:pointer;
+
+  border-radius:12px;
+
+  transition:0.2s;
+}
+
+.yes-btn{
+
+  background:#58d66d;
+
+  color:white;
+}
+
+.no-btn{
+
+  background:#ff5c5c;
+
+  color:white;
+
+  position:relative;
+}
+
+#tela-futuro{
+
+  overflow:hidden;
+
+  background:
+  radial-gradient(circle at center, #14285f, #040814);
+
+  position:relative;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  min-height:100vh;
+}
+
+.future-bg{
+
+  position:absolute;
+  inset:0;
+  z-index:1;
+
+  background-color:#050816;
+
+  background-image:
+    radial-gradient(white 1px, transparent 1px),
+    radial-gradient(white 1px, transparent 1px),
+    radial-gradient(rgba(180,200,255,0.8) 1px, transparent 1px);
+
+  background-size:
+    120px 120px,
+    200px 200px,
+    300px 300px;
+
+  background-position:
+    0 0,
+    40px 60px,
+    120px 200px;
+
+  opacity:0.9;
+}
+
+.clock-container{
+
+  position:absolute;
+
+  top:58%;
+  left:50%;
+  z-index:5;
+  transform:translate(-50%, -50%);
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+
+  gap:30px;
+}
+
+.clock{
+
+  width:220px;
+  height:220px;
+
+  border:8px solid #ffe27a;
+
+  border-radius:50%;
+
+  position:relative;
+
+  box-shadow:
+  0 0 40px rgba(255,226,122,0.4);
+}
+
+.hand{
+
+  position:absolute;
+
+  left:50%;
+  bottom:50%;
+
+  transform-origin:bottom;
+
+  border-radius:10px;
+}
+
+.hand-hour{
+
+  width:8px;
+  height:60px;
+
+  background:#ffe27a;
+
+  animation:spin 4s linear infinite;
+}
+
+.hand-minute{
+
+  width:5px;
+  height:90px;
+
+  background:white;
+
+  animation:spin 1s linear infinite;
+}
+
+.clock-center{
+
+  width:18px;
+  height:18px;
+
+  background:white;
+
+  border-radius:50%;
+
+  position:absolute;
+
+  top:50%;
+  left:50%;
+
+  transform:translate(-50%, -50%);
+}
+
+.years{
+
+  font-family:'Press Start 2P', cursive;
+
+  font-size:60px;
+  margin-top:20px;
+  color:white;
+
+  letter-spacing:6px;
+
+  text-shadow:
+  0 0 20px rgba(255,255,255,0.5);
+}
+
+.rocket{
+
+  position:absolute;
+
+  top:72%;
+  left:-120px;
+
+  font-size:90px;
+
+  z-index:6;
+
+  filter:
+    drop-shadow(0 0 20px rgba(255,180,80,0.8));
+
+  animation:
+    rocketMove 8s linear forwards;
+}
+
+
+.future-title{
+
+  position:absolute;
+
+  top:70px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  display:flex;
+  align-items:center;
+  gap:25px;
+
+  color:white;
+
+  font-family:'Press Start 2P', cursive;
+
+  font-size:28px;
+
+  letter-spacing:4px;
+  white-space:nowrap;
+  text-shadow:
+    0 0 10px rgba(255,255,255,0.7),
+    0 0 25px rgba(150,120,255,0.7);
+
+  z-index:10;
+}
+
+.line{
+
+  width:120px;
+  height:2px;
+
+  background:
+  linear-gradient(to right,
+  transparent,
+  rgba(180,140,255,0.9),
+  transparent);
+
+  box-shadow:
+    0 0 10px rgba(180,140,255,0.8);
+}
+
+.future-subtitle{
+
+  position:absolute;
+
+  top:145px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  color:#cfd7ff;
+
+  font-family:'Press Start 2P', cursive;
+
+  font-size:14px;
+
+  letter-spacing:3px;
+
+  opacity:0.9;
+
+  z-index:10;
+}
+
+#tela-envelope{
+
+  background:
+  radial-gradient(circle at center, #16295f, #040814);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  overflow:hidden;
+}
+
+.envelope-scene{
+
+  min-height:100vh;
+
+  display:flex;
+  flex-direction:column;
+
+  justify-content:center;
+  align-items:center;
+
+  gap:130px;
+
+  padding-top:120px;
+}
+
+.future-date{
+
+  color:white;
+
+  font-family:'Press Start 2P', cursive;
+
+  font-size:22px;
+
+  letter-spacing:3px;
+
+  opacity:0;
+
+  animation:fadeIn 1.5s forwards;
+}
+
+.envelope{
+
+  position:relative;
+
+  width:340px;
+  height:220px;
+
+  cursor:pointer;
+
+  transform:translateY(30px);
+
+  opacity:0;
+
+  animation:
+  fadeUp 1.5s forwards 0.6s;
+}
+
+.envelope-front{
+
+  position:absolute;
+
+  inset:0;
+
+  background:#f5e2c8;
+
+  border:4px solid #d2b48c;
+
+  z-index:2;
+}
+
+.envelope-flap{
+
+  position:absolute;
+
+  width:100%;
+  height:100%;
+
+  background:#ecd4b0;
+
+  clip-path:polygon(0 0, 100% 0, 50% 55%);
+
+  z-index:3;
+
+  transform-origin:top;
+
+  transition:1s;
+}
+
+.envelope-letter{
+
+  position:absolute;
+
+  left:50%;
+  top:50%;
+
+  transform:translate(-50%, -50%);
+
+  font-family:'Press Start 2P', cursive;
+
+  font-size:26px;
+
+  color:#7a5b3c;
+
+  z-index:4;
+}
+
+#tela-carta{
+
+  background:#f4efe4;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  padding:40px;
+}
+
+.letter-paper{
+
+  width:min(1200px, 96vw);
+  min-height:600px;
+  max-height:85vh;
+
+  overflow-y:auto;
+
+  background:#fffdf8;
+
+  border:1px solid #d8d2c6;
+
+  padding:80px;
+
+  box-shadow:0 10px 40px rgba(0,0,0,0.15);
+}
+
+.letter-date{
+
+  font-family:"Georgia", serif;
+
+  font-size:22px;
+
+  color:#777;
+
+  margin-bottom:60px;
+}
+
+.letter-text{
+
+  font-family:"Georgia", serif;
+
+  font-size:clamp(18px, 1.5vw, 24px);
+  line-height:1.9;
+
+  color:#444;
+
+  white-space:pre-wrap;
+}
+
+.top-ui{
+  position:absolute;
+  top:20px;
+  right:20px;
+  z-index:999;
+}
+
+.ui-btn{
+  padding:10px 14px;
+  border:2px solid #fff;
+  background:rgba(0,0,0,0.6);
+  color:#fff;
+  font-family:"Georgia", serif;
+  font-size:10px;
+  cursor:pointer;
+}
+
+@keyframes spin{
+
+  from{
+    transform:translateX(-50%) rotate(0deg);
+  }
+
+  to{
+    transform:translateX(-50%) rotate(360deg);
+  }
+}
+
+@keyframes rocketMove{
+
+  0%{
+    left:-120px;
+    transform:
+      translateY(0px)
+      rotate(8deg);
+  }
+
+  50%{
+    transform:
+      translateY(-20px)
+      rotate(4deg);
+  }
+
+  100%{
+    left:110vw;
+    transform:
+      translateY(0px)
+      rotate(8deg);
+  }
+}
+
+@keyframes fadeIn{
+
+  to{
+    opacity:1;
+  }
+}
+
+@keyframes fadeUp{
+
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+#tela-jogo3{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(#0b1026,#050611);
+  font-family:'Press Start 2P', cursive;
+
+  width:100vw;
+  height:100vh; /* 🔥 ESSENCIAL */
+}
+
+.intro-container3{
+  text-align:center;
+  padding:60px;
+  color:white;
+  font-family:'Press Start 2P', cursive;
+  background:radial-gradient(circle at top, #1a1f3a, #050611);
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+.intro-title3{
+  font-size:32px;
+  margin-bottom:30px;
+  color:#00fff0;
+  font-family:'Press Start 2P', cursive;
+  text-shadow:0 0 10px #00fff0;
+}
+
+.intro-text3{
+  font-size:18px;
+  line-height:1.8;
+  font-family:'Press Start 2P', cursive;
+  color:#ff4dff;
+  text-shadow:0 0 8px #ff4dff;
+}
+
+.start-btn3{
+  margin-top:20px;
+  padding:14px 24px;
+  background:transparent;
+  border:2px solid #00fff0;
+  color:#00fff0;
+  cursor:pointer;
+  font-family:'Press Start 2P', cursive;
+  box-shadow:0 0 10px #00fff0;
+}
+
+.hud{
+  position:absolute;
+  top:10px;
+  left:10px;
+  right:10px;
+  display:flex;
+  justify-content:space-between;
+  color:white;
+  font-size:14px;
+  z-index:10;
+}
+
+#gameArea{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+
+#player{
+  position:absolute;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:40px;
+}
+
+.flash-hit{
+  position:absolute;
+  inset:0;
+  background:rgba(255,0,0,0.25);
+  pointer-events:none;
+  animation: flashAnim 0.25s ease-out;
+  z-index:999;
+}
+
+@keyframes flashAnim{
+  0%{ opacity:0; }
+  30%{ opacity:1; }
+  100%{ opacity:0; }
+}
+
+.shake{
+  animation: shakeAnim 0.3s ease;
+}
+
+@keyframes shakeAnim{
+  0% { transform: translate(0,0); }
+  20% { transform: translate(-5px,3px); }
+  40% { transform: translate(5px,-3px); }
+  60% { transform: translate(-4px,2px); }
+  80% { transform: translate(4px,-2px); }
+  100% { transform: translate(0,0); }
+}
+
+#tela-recompensa3{
+  background:
+  radial-gradient(circle at center,
+  #0f1f4d 0%,
+  #050611 70%);
+
+  width:100%;
+  height:100vh;
+
+  display:flex;
+  justify-content:center;
+
+  overflow:hidden;
+
+  font-family:'Press Start 2P', cursive;
+  align-items:flex-start;
+
+  padding-top:40px;
+  box-sizing:border-box;
+}
+
+.ligacao-container{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  
+  gap:22px;
+
+  text-align:center;
+
+  animation: fadeLigacao 1s ease;
+}
+
+.ligacao-title{
+  color:#9dff57;
+  font-size:24px;
+
+  text-shadow:
+  0 0 10px #9dff57,
+  0 0 20px #9dff57;
+}
+
+.pixel-phone{
+  width:180px;
+
+  image-rendering: pixelated;
+
+  animation: phoneFloat 2s ease-in-out infinite;
+}
+
+.call-status{
+  color:white;
+  font-size:14px;
+
+  min-height:20px;
+}
+
+.call-timer{
+  color:#9dff57;
+
+  font-size:26px;
+
+  text-shadow:
+  0 0 10px #9dff57;
+
+  letter-spacing:4px;
+}
+
+.call-sub{
+  color:#7d7d7d;
+
+  font-size:10px;
+
+  margin-top:10px;
+}
+
+@keyframes phoneFloat{
+
+  0%{
+    transform:translateY(0px);
+  }
+
+  50%{
+    transform:translateY(-10px);
+  }
+
+  100%{
+    transform:translateY(0px);
+  }
+}
+
+@keyframes fadeLigacao{
+
+  from{
+    opacity:0;
+    transform:scale(.9);
+  }
+
+  to{
+    opacity:1;
+    transform:scale(1);
+  }
+}
+
+#tela-bolo{
+  background:
+  linear-gradient(
+  180deg,
+  #ffe7f2 0%,
+  #ffd4e8 45%,
+  #fff6f9 100%
+  );
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  min-height:100vh;
+
+  padding:40px 20px;
+
+  box-sizing:border-box;
+
+  font-family:'Press Start 2P', cursive;
+
+  overflow:hidden;
+}
+
+.bolo-container{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding-top:20px;
+}
+
+.bolo-title{
+  font-size:28px;
+  color:#ff4fa3;
+
+  margin-bottom:20px;
+}
+
+.bolo-sub{
+  font-size:11px;
+  color:#7b5170;
+
+  line-height:2;
+
+  margin-bottom:40px;
+}
+
+.cake-area{
+  position:relative;
+}
+
+.bolo-img{
+  width:320px;
+  image-rendering:pixelated;
+}
+
+.velas-numero{
+  position:absolute;
+
+  top:55px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  display:flex;
+  gap:18px;
+}
+
+.vela-num{
+  position:relative;
+
+  width:42px;
+  height:58px;
+  text-shadow:0 0 8px rgba(255,92,168,.5);
+  background:#fff4d6;
+
+  border:3px solid #d8b56a;
+
+  color:#ff77b7;
+
+  font-size:30px;
+  font-weight:bold;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  border-radius:6px;
+
+  box-shadow:
+  0 0 10px rgba(255,255,255,.5);
+
+  animation:flicker .8s infinite alternate;
+}
+
+.fogo{
+  position:absolute;
+
+  top:-20px;
+  transition:.3s;
+  font-size:18px;
+
+  animation:flame .5s infinite alternate;
+}
+
+@keyframes flame{
+
+  from{
+    transform:translateY(0px) scale(1);
+  }
+
+  to{
+    transform:translateY(-2px) scale(1.1);
+  }
+}
+
+.bolo-btn{
+  margin-top:40px;
+
+  padding:18px 28px;
+
+  border:none;
+
+  background:#ff4fa3;
+
+  color:white;
+
+  cursor:pointer;
+
+  font-family:'Press Start 2P', cursive;
+
+  font-size:12px;
+
+  box-shadow:
+  0 0 20px rgba(255,79,163,.5);
+
+  transition:.2s;
+}
+
+.bolo-btn:hover{
+  transform:scale(1.05);
+}
+
+#tela-cronometro{
+  background:
+  linear-gradient(
+  180deg,
+  #e9f6ff 0%,
+  #d8efff 50%,
+  #f7fcff 100%
+  );
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  min-height:100vh;
+
+  padding:40px 20px;
+
+  box-sizing:border-box;
+
+  font-family:'Press Start 2P', cursive;
+}
+
+.cronometro-container{
+  text-align:center;
+  padding-top:60px;
+}
+
+.cronometro-title{
+  font-size:24px;
+  line-height:2;
+
+  color:#4d7291;
+
+  margin-bottom:60px;
+}
+
+.contador{
+  font-size:36px;
+
+  color:#3ca8ff;
+
+  text-shadow:
+  0 0 15px rgba(60,168,255,.5);
+
+  margin-bottom:30px;
+}
+
+.contador-labels{
+  font-size:14px;
+  color:#6e8da5;
+
+  margin-bottom:60px;
+}
+
+.fim-btn{
+
+  margin-top:40px;
+
+  padding:18px 36px;
+
+  border:none;
+
+  border-radius:12px;
+
+  background:
+  linear-gradient(
+  135deg,
+  #7ed7ff,
+  #5bbcff
+  );
+
+  color:white;
+
+  font-family:'Press Start 2P', cursive;
+
+  font-size:12px;
+
+  cursor:pointer;
+
+  box-shadow:
+  0 0 20px rgba(91,188,255,.45);
+
+  transition:.25s;
+}
+
+.fim-btn:hover{
+
+  transform:
+  translateY(-4px)
+  scale(1.04);
+
+  box-shadow:
+  0 0 28px rgba(91,188,255,.7);
+}
+
+#tela-creditos{
+  background:black;
+
+  overflow:hidden;
+
+  position:relative;
+
+  height:100vh;
+
+  font-family:'Press Start 2P', cursive;
+}
+
+.creditos-scroll{
+  position:absolute;
+
+  width:100%;
+
+  bottom:-100%;
+
+  animation:subirCreditos 24s linear forwards;
+
+  text-align:center;
+
+  color:white;
+}
+
+.fim-title{
+  font-size:42px;
+
+  margin-bottom:80px;
+
+  color:#9dff57;
+}
+
+.credito-bloco{
+  font-size:14px;
+
+  line-height:3;
+}
+
+@keyframes subirCreditos{
+
+  from{
+    transform:translateY(0);
+  }
+
+  to{
+    transform:translateY(-220%);
+  }
+}
+  </style>
+</head>
+
+<body>
+
+<div id="tela-inicial" class="tela">
+  <div class="container">
+
+    <div class="terminal">
+      <div class="terminal-line">> INICIANDO SISTEMA...</div>
+      <div class="terminal-line">> ACESSANDO BANCO DE DADOS...</div>
+      <div class="terminal-line">> PROCURANDO JOGADOR...</div>
+      <div class="terminal-line">> JOGADOR ENCONTRADO.</div>
+    </div>
+
+    <div class="main">
+
+      <div class="title">
+        DIGITE SUA IDADE<br>
+        EM BASE BINÁRIA
+      </div>
+
+      <div class="binary-input" id="binaryInput">
+        <div class="box active"></div>
+        <div class="box"></div>
+        <div class="box"></div>
+        <div class="box"></div>
+        <div class="box"></div>
+      </div>
+
+      <div class="instructions">
+        * somente 0 ou 1<br>
+        * sem espaços
+      </div>
+
+    </div>
+
+    <div class="hint-btn" id="hintBtn">?</div>
+
+    <div class="popup" id="popup">
+      MANUAL DE SOBREVIVÊNCIA<br><br>
+
+      26 = 11010<br><br>
+
+      você realmente esqueceu binário? aff tóxico kkkkk.
+    </div>
+
+    <div class="lives">
+      ERROS: <span id="errors">0</span>/3
+      <div class="hearts" id="hearts">♥ ♥ ♥</div>
+    </div>
+
+    <div class="access-denied" id="denied">
+      ACESSO NEGADO
+    </div>
+
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <div class="lock">🔓</div>
+    <div class="success-text">
+      ACESSO LIBERADO
+    </div>
+  </div>
+</div>
+
+<div id="tela-captcha" class="tela" style="display:none;">
+  <div class="error" id="errorMessage">
+    404 ERROR — identidade não reconhecida
+  </div>
+
+  <div class="captcha-box">
+
+    <div class="captcha-header">
+      <p>Selecione todas as imagens com:</p>
+      <h2>a pessoa mais linda do mundo</h2>
+    </div>
+
+    <div class="grid">
+
+      <!-- IMAGEM 1 -->
+      <div class="image" data-correct="false">
+        <img src="images/foto1.jpg">
+        <div class="check">✔</div>
+      </div>
+
+      <!-- IMAGEM 2 -->
+      <div class="image" data-correct="true">
+        <img src="images/foto2.jpeg">
+        <div class="check">✔</div>
+      </div>
+
+      <!-- IMAGEM 3 -->
+      <div class="image" data-correct="false">
+        <img src="images/foto3.jpg">
+        <div class="check">✔</div>
+      </div>
+
+      <!-- IMAGEM 4 -->
+      <div class="image" data-correct="true">
+        <img src="images/foto4.jpeg">
+        <div class="check">✔</div>
+      </div>
+
+      <!-- IMAGEM 5 -->
+      <div class="image" data-correct="false">
+        <img src="images/foto5.jpg">
+        <div class="check">✔</div>
+      </div>
+
+      <!-- IMAGEM 6 -->
+      <div class="image" data-correct="true">
+        <img src="images/foto6.jpeg">
+        <div class="check">✔</div>
+      </div>
+
+      <!-- IMAGEM 7 -->
+      <div class="image" data-correct="false">
+        <img src="images/foto7.jpg">
+        <div class="check">✔</div>
+      </div>
+
+      <!-- IMAGEM 8 -->
+      <div class="image" data-correct="true">
+        <img src="images/foto8.jpeg">
+        <div class="check">✔</div>
+      </div>
+
+      <!-- IMAGEM 9 -->
+      <div class="image" data-correct="true">
+        <img src="images/foto9.jpeg">
+        <div class="check">✔</div>
+      </div>
+
+    </div>
+
+    <div class="bottom">
+
+      <div class="recaptcha">
+        reCAPTCHA<br>
+        Privacidade - Termos
+      </div>
+
+      <button class="verify-btn" id="verifyBtn">
+        Verificar
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <h1>✔ Verificado</h1>
+    <p>carregando próxima fase...</p>
+  </div>
+
+  <div id="successMessage" class="success-msg">
+  ✔ Verificado com sucesso
+  </div>
+
+</div>
+
+<div id="tela-avatar" class="tela" style="display:none;">
+
+  <div class="avatar-container">
+
+    <h2>ESCOLHA SEU AVATAR</h2>
+
+    <div class="avatar-grid">
+
+      <div class="avatar" data-avatar="1">
+        <img src="images/avatar1.jpg">
+      </div>
+
+      <div class="avatar" data-avatar="2">
+        <img src="images/avatar2.jpg">
+      </div>
+
+      <div class="avatar" data-avatar="3">
+        <img src="images/avatar3.jpg">
+      </div>
+
+    </div>
+
+    <button id="startBtn" disabled>COMEÇAR</button>
+
+  </div>
+
+</div>
+
+<div id="tela-palavra" class="tela" style="display:none;">
+
+  <div class="crossword-paper">
+
+    <h1>PALAVRAS CRUZADAS</h1>
+    <div class="clues">
+
+    <h2>DICAS</h2>
+
+      <p><b>1.</b> Luz do Sol</p>
+      <p><b>2.</b> Tuneladora em português do Brasil</p>
+      <p><b>3.</b> Manobra do Rocket League (singular)</p>
+      <p><b>4.</b> Melhor cheesecake já provada</p>
+      <p><b>5.</b> A outra melhor sobremesa italiana</p>
+      <p><b>6.</b> Técnica de tocar os baixos do violão</p>
+      <p><b>7.</b> Jogada de futebol útil no escritório</p>
+
+    </div>
+
+    <div class="grid-crossword" id="grid"></div>
+
+    <div id="msg"></div>
+
+  <div id="rewardOverlay" class="reward-overlay">
+
+    <div class="reward-glow"></div>
+
+    <div class="reward-text">
+      <span>R</span>
+      <span>E</span>
+      <span>C</span>
+      <span>O</span>
+      <span>M</span>
+      <span>P</span>
+      <span>E</span>
+      <span>N</span>
+      <span>S</span>
+      <span>A</span>
+
+      <br>
+
+      <span>D</span>
+      <span>E</span>
+      <span>S</span>
+      <span>B</span>
+      <span>L</span>
+      <span>O</span>
+      <span>Q</span>
+      <span>U</span>
+      <span>E</span>
+      <span>A</span>
+      <span>D</span>
+      <span>A</span>
+      <span>!</span>
+    </div>
+
+  </div>
+
+  </div>
+
+</div>
+
+<div id="tela-recompensa" class="tela" style="display:none;">
+
+  <div class="reward-page">
+
+    <div class="intro-text" id="introText">
+
+      Essas foram algumas lembranças que eu tive de você enquanto eu criava esse presente.
+
+    </div>
+
+    <div class="memory-wall" id="memoryWall">
+
+      <div class="photo polaroid1">
+        <img src="images/foto-final1.jpeg">
+        <p>“Raros registros onde eu não estou put# vendo você jogar”</p>
+      </div>
+
+      <div class="photo polaroid2">
+        <img src="images/foto-final2.jpeg">
+        <p>“O tal do cheesecake de Milão”</p>
+      </div>
+
+      <div class="photo polaroid3">
+        <img src="images/foto-final3.jpeg">
+        <p>“Você arrasando corações tocando violão”</p>
+      </div>
+
+      <div class="photo polaroid4">
+        <img src="images/foto-final4.jpeg">
+        <p>“Fiquei muito orgulhosa quando você me mandou essa foto (Suécia)”</p>
+      </div>
+
+    </div>
+
+    <div class="final-message" id="finalMessage">
+
+      Cada resposta desse jogo foi meu jeito de dizer que eu presto atenção em você,<br>
+      e amo todas essas coisas porque elas me lembram você (mesmo que as vezes não pareça).
+
+    </div>
+
+    <button class="end-btn" id="endBtn">
+      vamos pra próxima?
+    </button>
+
+  </div>
+
+</div>
+
+<div id="tela-quiz" class="tela" style="display:none;">
+
+  <div class="quiz-container">
+
+    <div class="quiz-top">
+
+      <div class="quiz-title" id="quizTitle">
+        PERGUNTA 1
+      </div>
+
+      <div class="quiz-lives" id="quizLives">
+        ❤️❤️❤️
+      </div>
+
+    </div>
+
+    <div class="question-box" id="questionBox">
+      pergunta aqui
+    </div>
+
+    <div class="answers-grid" id="answersGrid"></div>
+
+  </div>
+
+  <!-- overlay feedback -->
+
+  <div class="quiz-feedback" id="quizFeedback">
+  </div>
+
+</div>
+
+<div id="tela-gameover" class="tela" style="display:none;">
+
+  <div class="gameover-container">
+
+    <div class="gameover-title">
+      GAME OVER
+    </div>
+
+    <div class="gameover-sub">
+      deseja tentar novamente?
+    </div>
+
+    <div class="gameover-buttons">
+
+      <button class="go-btn yes-btn" id="retryBtn">
+        SIM
+      </button>
+
+      <button class="go-btn no-btn" id="noBtn">
+        NÃO
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<div id="quizRewardOverlay" class="reward-overlay">
+
+    <div class="reward-glow"></div>
+
+    <div class="reward-text">
+      <span>R</span>
+      <span>E</span>
+      <span>C</span>
+      <span>O</span>
+      <span>M</span>
+      <span>P</span>
+      <span>E</span>
+      <span>N</span>
+      <span>S</span>
+      <span>A</span>
+
+      <br>
+
+      <span>D</span>
+      <span>E</span>
+      <span>S</span>
+      <span>B</span>
+      <span>L</span>
+      <span>O</span>
+      <span>Q</span>
+      <span>U</span>
+      <span>E</span>
+      <span>A</span>
+      <span>D</span>
+      <span>A</span>
+      <span>!</span>
+    </div>
+
+</div>
+
+<div id="tela-futuro" class="tela" style="display:none;">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <div class="future-bg"></div>
+
+  <div class="future-title">
+
+    <span class="line"></span>
+
+    ✦ INDO PRO FUTURO ✦
+
+    <span class="line"></span>
+
+  </div>
+
+    <div class="future-subtitle">
+      preparando algo pra você
+    </div>
+
+  <!-- relógio -->
+
+  <div class="clock-container">
+
+    <div class="clock">
+
+      <div class="hand hand-hour"></div>
+      <div class="hand hand-minute"></div>
+
+      <div class="clock-center"></div>
+
+    </div>
+
+    <div class="years" id="yearsText">
+      2025
+    </div>
+
+  </div>
+
+  <!-- cápsula -->
+
+  <div class="rocket">
+
+    🚀
+
+  </div>
+
+</div>
+
+<div id="tela-envelope" class="tela" style="display:none;">
+
+  <div class="envelope-scene">
+
+    <div class="future-date">
+      Você tem uma mensagem não lida (mai/2050)
+    </div>
+
+    <div class="envelope" id="envelope">
+
+      <div class="envelope-front"></div>
+
+      <div class="envelope-flap"></div>
+
+      <div class="envelope-letter">
+        Clique para abrir 
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<div id="tela-carta" class="tela" style="display:none;">
+
+  <div class="letter-paper">
+
+    <div class="letter-date">
+      23 de maio de 2050
+    </div>
+
+    <div class="letter-text" id="typedLetter"></div>
+
+  </div>
+
+  <div class="top-ui">
+  <button onclick="irPara('tela-jogo3-intro')" class="ui-btn">
+    CONTINUAR ▶
+  </button>
+  </div>
+</div>
+
+<div id="tela-jogo3-intro" class="tela" style="display:none;">
+
+  <div class="intro-container3">
+
+    <div class="intro-title3">
+      CONEXÃO
+    </div>
+
+    <div class="intro-text3">
+      Mesmo longe, ainda estamos conectados.<br><br>
+
+      ⏳ Colete horas de chamada<br>
+      🛜 Evite perda de sinal<br>
+      🪫 Evite bateria fraca<br><br>
+
+      Objetivo: sobreviva 60 segundos e colete 15 horas de chamada.
+    </div>
+
+    <button onclick="iniciarJogo3()" class="start-btn3">
+      JOGAR
+    </button>
+
+  </div>
+
+</div>
+
+<div id="tela-jogo3" class="tela" style="display:none;">
+
+  <div class="hud">
+
+    <div id="vidasJ3">❤️❤️❤️</div>
+
+    <div id="horasJ3">⏳ 0 / 15</div>
+
+  </div>
+
+  <div id="gameArea">
+
+    <div id="player">📱</div>
+
+  </div>
+
+</div>
+
+<div id="j3RewardOverlay" class="reward-overlay">
+
+    <div class="reward-glow"></div>
+
+    <div class="reward-text">
+      <span>R</span>
+      <span>E</span>
+      <span>C</span>
+      <span>O</span>
+      <span>M</span>
+      <span>P</span>
+      <span>E</span>
+      <span>N</span>
+      <span>S</span>
+      <span>A</span>
+
+      <br>
+
+      <span>D</span>
+      <span>E</span>
+      <span>S</span>
+      <span>B</span>
+      <span>L</span>
+      <span>O</span>
+      <span>Q</span>
+      <span>U</span>
+      <span>E</span>
+      <span>A</span>
+      <span>D</span>
+      <span>A</span>
+      <span>!</span>
+    </div>
+
+</div>
+
+<div id="tela-recompensa3" class="tela" style="display:none;">
+
+  <div class="ligacao-container">
+
+    <div class="ligacao-title">
+      💚 LIGAÇÃO 💚
+    </div>
+
+    <img
+      src="images/celular-pixel.png"
+      class="pixel-phone"
+      alt="celular"
+    >
+
+    <div id="callStatus" class="call-status">
+      📞 chamando...
+    </div>
+
+    <div id="callTimer" class="call-timer">
+      00:00
+    </div>
+
+    <div class="call-sub">
+      
+    </div>
+
+  </div>
+
+</div>
+
+<div id="tela-bolo" class="tela" style="display:none;">
+
+  <div class="bolo-container">
+
+    <div class="bolo-title">
+      PARABÉNS! 🎉
+    </div>
+
+    <div class="bolo-sub">
+      você zerou o jogo.<br>
+      faça um pedido 💚
+    </div>
+
+    <div class="cake-area">
+
+      <div class="velas-numero">
+
+    <div class="vela-num">
+      2
+      <span class="fogo">🔥</span>
+    </div>
+
+    <div class="vela-num">
+      6
+      <span class="fogo">🔥</span>
+    </div>
+
+  </div>
+
+      <img
+        src="images/bolo-pixel.jpg"
+        class="bolo-img"
+      >
+
+    </div>
+
+    <button class="bolo-btn" onclick="assoprarVelas()">
+      ASSOPRAR VELAS
+    </button>
+
+  </div>
+
+</div>
+
+<div id="tela-cronometro" class="tela" style="display:none;">
+
+  <div class="cronometro-container">
+
+    <div class="cronometro-title">
+      O próximo passo será<br>
+      zerar a nossa distância 💞
+    </div>
+
+    <div id="contadorReencontro" class="contador">
+      00 : 00 : 00 : 00
+    </div>
+
+    <div class="contador-labels">
+      dias • horas • minutos • segundos
+    </div>
+
+    <button class="fim-btn" onclick="irPara('tela-creditos')">
+      FIM
+    </button>
+
+  </div>
+
+</div>
+
+<div id="tela-creditos" class="tela" style="display:none;">
+
+  <div class="creditos-scroll">
+
+    <div class="fim-title">
+      CRÉDITOS 
+    </div>
+
+    <div class="credito-bloco">
+
+      uma produção completamente<br>
+      desnecessariamente ambiciosa™
+
+      <br><br><br>
+
+      direção e roteiro:<br>
+      eu
+
+      <br><br>
+
+      colaboração:<br>
+      meu amigo GePeTo
+
+      <br><br>
+
+      programação:<br>
+      4 dias de atraso 
+
+      <br><br>
+
+      testes de sanidade:<br>
+      falharam múltiplas vezes
+
+      <br><br>
+
+      efeitos emocionais:<br>
+      aprovados, eu espero
+
+      <br><br>
+
+      obrigado por jogar 🤍
+
+    </div>
+
+  </div>
+
+</div>
+
+  <script>
+    const correctPassword = "11010";
+
+    let currentInput = "";
+    let errors = 0;
+
+    const boxes = document.querySelectorAll(".box");
+    const denied = document.getElementById("denied");
+    const errorsText = document.getElementById("errors");
+    const hearts = document.getElementById("hearts");
+    const successScreen = document.getElementById("successScreen");
+
+    document.addEventListener("keydown", (e)=>{
+
+      if(e.key !== "0" && e.key !== "1") return;
+
+      if(currentInput.length >= 5) return;
+
+      currentInput += e.key;
+
+      updateBoxes();
+
+      if(currentInput.length === 5){
+
+        setTimeout(()=>{
+          checkPassword();
+        },300);
+
+      }
+
+    });
+
+    function updateBoxes(){
+
+      boxes.forEach((box,index)=>{
+
+        box.textContent = currentInput[index] || "";
+
+        box.classList.remove("active");
+
+      });
+
+      if(currentInput.length < 5){
+        boxes[currentInput.length].classList.add("active");
+      }
+
+    }
+
+    function checkPassword(){
+
+      if (currentInput === correctPassword){
+
+        successScreen.classList.add("show");
+
+        setTimeout(() => {
+          successScreen.classList.remove("show");
+          irPara("tela-captcha");
+        }, 1200);
+
+      }else{
+
+        errors++;
+
+        document.body.classList.add("error");
+
+        denied.classList.add("showDenied");
+
+        errorsText.textContent = errors;
+
+        updateHearts();
+
+        setTimeout(()=>{
+          document.body.classList.remove("error");
+          denied.classList.remove("showDenied");
+        },800);
+
+        currentInput = "";
+        updateBoxes();
+
+        if(errors >= 3){
+
+          setTimeout(()=>{
+            alert("GAME OVER");
+          },500);
+
+        }
+
+      }
+
+    }
+
+    function updateHearts(){
+
+      if(errors === 1){
+        hearts.innerHTML = "♥ ♥";
+      }
+
+      if(errors === 2){
+        hearts.innerHTML = "♥";
+      }
+
+      if(errors === 3){
+        hearts.innerHTML = "";
+      }
+
+    }
+
+    const hintBtn = document.getElementById("hintBtn");
+    const popup = document.getElementById("popup");
+
+    hintBtn.addEventListener("click", ()=>{
+
+      if(popup.style.display === "block"){
+        popup.style.display = "none";
+      }else{
+        popup.style.display = "block";
+      }
+
+    });
+
+
+    const images = document.querySelectorAll("#tela-captcha.image");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const errorMessage = document.getElementById("errorMessage");
+
+    images.forEach(image=>{
+
+      image.addEventListener("click", ()=>{
+
+        image.classList.toggle("selected");
+
+      });
+
+    });
+
+    verifyBtn.addEventListener("click", ()=>{
+
+      let success = true;
+
+      images.forEach(image=>{
+
+        const selected = image.classList.contains("selected");
+        const correct = image.getAttribute("data-correct") === "true";
+
+        if(selected !== correct){
+          success = false;
+        }
+
+      });
+
+      if(success){
+
+        successScreen.classList.add("show");
+        setTimeout(() => {
+        irPara("tela-avatar");
+        }, 1200);
+
+      }else{
+
+        errorMessage.style.display = "block";
+
+        setTimeout(()=>{
+          errorMessage.style.display = "none";
+        },2000);
+
+        images.forEach(image=>{
+          image.classList.remove("selected");
+        });
+
+      }
+
+    });
+
+  function iniciarCaptcha(){
+
+  const images = document.querySelectorAll("#tela-captcha .image");
+  const verifyBtn = document.getElementById("verifyBtn");
+
+  images.forEach(image => {
+
+    image.replaceWith(image.cloneNode(true)); // 🔥 remove listeners antigos
+
+  });
+
+  const freshImages = document.querySelectorAll("#tela-captcha .image");
+
+  freshImages.forEach(image => {
+    image.addEventListener("click", function () {
+      this.classList.toggle("selected");
+    });
+  });
+
+  verifyBtn.onclick = () => {
+
+    let success = true;
+
+    freshImages.forEach(image => {
+      const selected = image.classList.contains("selected");
+      const correct = image.dataset.correct === "true";
+
+      if (selected !== correct) {
+        success = false;
+      }
+    });
+
+    if (success) {
+
+    const successMessage = document.getElementById("successMessage");
+
+    successMessage.style.display = "block";
+
+    setTimeout(() => {
+      successMessage.style.display = "none";
+      irPara("tela-avatar"); // ou próxima tela depois
+    }, 1500);
+
+} else {
+
+      const errorMessage = document.getElementById("errorMessage");
+      errorMessage.style.display = "block";
+
+      setTimeout(() => {
+        errorMessage.style.display = "none";
+      }, 2000);
+    }
+  };
+}
+
+  function irPara(telaId){
+
+      document.querySelectorAll(".tela").forEach(t => {
+        t.style.display = "none";
+      });
+
+      document.getElementById(telaId).style.display = "block";
+
+      document.body.className = telaId;
+
+      if (telaId === "tela-captcha") {
+        setTimeout(() => {
+        iniciarCaptcha();
+        }, 50);
+        }
+        if (telaId === "tela-avatar") {
+        setTimeout(() => {
+        iniciarAvatar();
+         }, 50);
+        }
+        if(telaId === "tela-palavra"){
+        setTimeout(() => {
+        iniciarPalavra();
+         }, 50);
+        }
+        if (telaId === "tela-recompensa") {
+        setTimeout(() => {
+        iniciarRecompensa();
+        }, 100);
+        }
+        if (telaId === "tela-futuro") {
+        setTimeout(() => {
+        iniciarSequenciaFuturo();
+        }, 50);
+      }
+    }
+
+  window.onload = () => {
+    irPara("tela-inicial");
+};
+  
+let selectedAvatar = null;
+
+function iniciarAvatar(){
+
+  const avatars = document.querySelectorAll("#tela-avatar .avatar");
+  const startBtn = document.getElementById("startBtn");
+
+  avatars.forEach(av => {
+    av.onclick = () => {
+
+      avatars.forEach(a => a.classList.remove("selected"));
+
+      av.classList.add("selected");
+
+      selectedAvatar = av.dataset.avatar;
+
+      startBtn.disabled = false;
+    };
+  });
+
+  startBtn.onclick = () => {
+    console.log("Avatar escolhido:", selectedAvatar);
+
+    irPara("tela-palavra"); // próxima fase depois
+  };
+}
+
+const size = 13;
+
+const words = [
+  { word: "CAETANO", row: 1, col: 3, dir: "across", number: 1 },
+  { word: "TATUZAO", row: 1, col: 6, dir: "down", number: 2 },
+  { word: "AERIAL", row: 11, col: 4, dir: "across", number: 3 },
+  { word: "MILAO", row: 8, col: 1, dir: "across", number: 4 },
+  { word: "TIRAMISSU", row: 6, col: 3, dir: "across", number: 5 },
+  { word: "BAIXARIA", row: 4, col: 4, dir: "down", number: 6 },
+  { word: "CANETA", row: 2, col: 5, dir: "across", number: 7 }
+];
+
+function iniciarPalavra() {
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  const cells = Array.from({ length: size }, () =>
+    Array(size).fill(null)
+  );
+
+  const numberMap = {};
+
+  // coloca palavras no grid
+  words.forEach(w => {
+
+    numberMap[`${w.row}-${w.col}`] = w.number;
+
+    for (let i = 0; i < w.word.length; i++) {
+
+      const r = w.row + (w.dir === "down" ? i : 0);
+      const c = w.col + (w.dir === "across" ? i : 0);
+
+      if (r < 0 || c < 0 || r >= size || c >= size) continue;
+
+      // segurança contra conflito
+      if (cells[r][c] !== null && cells[r][c] !== w.word[i]) {
+        console.warn("CONFLITO:", w.word, r, c);
+      }
+
+      cells[r][c] = w.word[i];
+    }
+  });
+
+  // render grid
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+
+      const cell = document.createElement("div");
+
+      if (cells[r][c] === null) {
+
+        cell.className = "block";
+
+      } else {
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "cell-wrap";
+
+        const input = document.createElement("input");
+        input.maxLength = 1;
+        input.dataset.answer = cells[r][c];
+
+        // número da palavra (só no início)
+        if (numberMap[`${r}-${c}`]) {
+          const num = document.createElement("span");
+          num.className = "cell-number";
+          num.textContent = numberMap[`${r}-${c}`];
+          wrapper.appendChild(num);
+        }
+
+        wrapper.appendChild(input);
+        input.addEventListener("input", verificarCrossword);
+        cell.appendChild(wrapper);
+      }
+
+      grid.appendChild(cell);
+    }
+  }
+
+  console.log("crossword carregado com sucesso");
+}
+  cells = Array.from({ length: size }, () =>
+    Array(size).fill(null)
+  );
+
+function verificarCrossword(){
+
+  let ok = true;
+
+  document.querySelectorAll("#grid input").forEach(input => {
+
+    const val = (input.value || "").toUpperCase();
+    const correct = input.dataset.answer;
+
+    if(val !== correct){
+      ok = false;
+    }
+
+  });
+
+  if(ok){
+
+    const overlay = document.getElementById("rewardOverlay");
+
+    overlay.classList.add("reward-visible");
+
+    soltarConfete();
+    
+    setTimeout(() => {
+      overlay.classList.remove("reward-visible");
+      irPara("tela-recompensa");
+    }, 2500);
+
+  }
+}
+
+function soltarConfete(){
+
+  const cores = [
+    "#ff4d6d",
+    "#ffd166",
+    "#06d6a0",
+    "#118ab2",
+    "#8338ec",
+    "#ffef9f"
+  ];
+
+  for(let i = 0; i < 180; i++){
+
+    const confete = document.createElement("div");
+
+    const size = Math.random() * 10 + 6;
+
+    confete.style.position = "fixed";
+    confete.style.width = size + "px";
+    confete.style.height = size * 0.6 + "px";
+
+    confete.style.background =
+      cores[Math.floor(Math.random() * cores.length)];
+
+    confete.style.left =
+      Math.random() * window.innerWidth + "px";
+
+    confete.style.top = "-20px";
+
+    confete.style.opacity = Math.random() * 0.5 + 0.5;
+
+    confete.style.transform =
+      `rotate(${Math.random() * 360}deg)`;
+
+    confete.style.borderRadius = "2px";
+
+    confete.style.zIndex = "99999";
+
+    confete.style.pointerEvents = "none";
+
+    const duration = Math.random() * 3 + 3;
+
+    confete.style.transition =
+      `transform ${duration}s linear,
+       top ${duration}s linear,
+       left ${duration}s ease-out`;
+
+    document.body.appendChild(confete);
+
+    setTimeout(() => {
+
+      confete.style.top =
+        window.innerHeight + 100 + "px";
+
+      confete.style.left =
+        parseFloat(confete.style.left) +
+        (Math.random() * 200 - 100) + "px";
+
+      confete.style.transform =
+        `rotate(${Math.random() * 1440}deg)`;
+
+    }, 20);
+
+    setTimeout(() => {
+      confete.remove();
+    }, duration * 1000);
+  }
+}
+
+function iniciarRecompensa(){
+
+  const photos = document.querySelectorAll(".photo");
+  const finalMessage = document.getElementById("finalMessage");
+  const endBtn = document.getElementById("endBtn");
+
+  photos.forEach((photo, index) => {
+
+    setTimeout(() => {
+      photo.classList.add("show");
+    }, 1200 + (index * 700));
+
+  });
+
+  setTimeout(() => {
+    finalMessage.classList.add("show");
+  }, 4500);
+
+  setTimeout(() => {
+    endBtn.classList.add("show");
+  }, 5500);
+
+}
+
+document.getElementById("endBtn").onclick = () => {
+
+  irPara("tela-quiz");
+
+  iniciarQuiz();
+
+};
+ 
+/* ========================= */
+/* QUIZ DATA */
+/* ========================= */
+
+const quizQuestions = [
+
+  {
+    question:"Qual desses eventos não aconteceu na nossa fase ficantes?",
+    answers:["Vaso entupido", "Carbonara mega salgado", "Aspirar a casa no 1º date", "Cair da cama"],
+    correct:3
+  },
+
+  {
+    question:"Qual a marca do chocolate que você sempre me trazia na volta do estágio?",
+    answers:["Prestígio", "Trento", "Chokito", "Sonho de Valsa"],
+    correct:1
+  },
+
+  {
+    question:"Qual o nome da loja onde você provou Melona?",
+    answers:["Masuka", "Sakura", "Shoubai", "Oishii"],
+    correct:2
+  },
+
+  {
+    question:"Qual desses países nós não visitamos no nosso 1º reencontro?",
+    answers:[
+      "Alemanha",
+      "Suiça",
+      "Portugal",
+      "Itália"
+    ],
+    correct:0
+  }
+
+];
+
+let currentQuestion = 0;
+let quizLives = 3;
+
+function iniciarQuiz(){
+
+  currentQuestion = 0;
+  quizLives = 3;
+
+  renderQuestion();
+
+}
+
+function renderQuestion(){
+
+  const q = quizQuestions[currentQuestion];
+
+  document.getElementById("quizTitle").textContent =
+  `PERGUNTA ${currentQuestion + 1}`;
+
+  document.getElementById("quizLives").textContent =
+  "❤️".repeat(quizLives);
+
+  document.getElementById("questionBox").textContent =
+  q.question;
+
+  const grid = document.getElementById("answersGrid");
+
+  grid.innerHTML = "";
+
+  q.answers.forEach((answer, index) => {
+
+    const btn = document.createElement("button");
+
+    btn.className = "answer";
+
+    btn.textContent = answer;
+
+    btn.onclick = () => verificarResposta(index, btn);
+
+    grid.appendChild(btn);
+
+  });
+
+}
+
+function verificarResposta(index, btn){
+
+  const q = quizQuestions[currentQuestion];
+
+  const feedback =
+  document.getElementById("quizFeedback");
+
+  document
+  .querySelectorAll(".answer")
+  .forEach(b => b.disabled = true);
+
+  /* ACERTO */
+
+  if(index === q.correct){
+
+    btn.classList.add("correct");
+
+    feedback.textContent = "ACERTOU";
+    feedback.className =
+    "quiz-feedback show correct";
+
+    barrasDeOuro();
+
+    setTimeout(() => {
+
+      feedback.className = "quiz-feedback";
+
+      currentQuestion++;
+
+      if(currentQuestion >= quizQuestions.length){
+
+        mostrarRecompensa();
+
+      } else {
+
+        renderQuestion();
+
+      }
+
+    }, 1800);
+
+  }
+
+  /* ERRO */
+
+  else {
+
+    btn.classList.add("wrong");
+
+    quizLives--;
+
+    feedback.innerHTML = "ERROU<br>-1 ❤️";
+
+    feedback.className =
+    "quiz-feedback show wrong";
+
+    document
+    .querySelector(".quiz-container")
+    .classList.add("flash-red");
+
+    setTimeout(() => {
+
+      document
+      .querySelector(".quiz-container")
+      .classList.remove("flash-red");
+
+    }, 400);
+
+    setTimeout(() => {
+
+      feedback.className = "quiz-feedback";
+
+      if(quizLives <= 0){
+
+        irPara("tela-gameover");
+
+      } else {
+
+        renderQuestion();
+
+      }
+
+    }, 1600);
+
+  }
+
+}
+
+function barrasDeOuro(){
+
+  for(let i = 0; i < 18; i++){
+
+    const gold =
+    document.createElement("div");
+
+    gold.style.position = "fixed";
+
+    gold.style.left =
+    Math.random() * 100 + "vw";
+
+    gold.style.top = "-60px";
+
+    gold.style.width = "22px";
+    gold.style.height = "45px";
+
+    gold.style.background =
+    "linear-gradient(#ffe66d, #ffbf00)";
+
+    gold.style.border =
+    "2px solid #fff4ad";
+
+    gold.style.borderRadius = "4px";
+
+    gold.style.zIndex = "99999";
+
+    gold.style.transform =
+    `rotate(${Math.random()*50}deg)`;
+
+    gold.style.transition =
+    "2s linear";
+
+    document.body.appendChild(gold);
+
+    setTimeout(() => {
+
+      gold.style.top = "120vh";
+
+    }, 50);
+
+    setTimeout(() => {
+
+      gold.remove();
+
+    }, 2200);
+
+  }
+
+}
+
+function mostrarRecompensa(){
+
+  const overlay =
+  document.getElementById("quizRewardOverlay");
+
+  overlay.classList.add("reward-visible");
+
+  soltarConfete();
+
+  setTimeout(() => {
+
+    overlay.classList.remove("reward-visible");
+
+    irPara("tela-futuro");
+
+  }, 2500);
+
+}
+
+document.getElementById("retryBtn").onclick = () => {
+
+  irPara("tela-quiz");
+
+  iniciarQuiz();
+
+};
+
+const noBtn =
+document.getElementById("noBtn");
+
+document.addEventListener("mousemove", e => {
+
+  if(
+    document.getElementById("tela-gameover")
+    .style.display !== "block"
+  ) return;
+
+  const rect = noBtn.getBoundingClientRect();
+
+  const distanceX =
+  Math.abs(e.clientX - (rect.left + rect.width/2));
+
+  const distanceY =
+  Math.abs(e.clientY - (rect.top + rect.height/2));
+
+  if(distanceX < 120 && distanceY < 80){
+
+    const randomX =
+    Math.random() * 300 - 150;
+
+    const randomY =
+    Math.random() * 200 - 100;
+
+    noBtn.style.transform =
+    `translate(${randomX}px, ${randomY}px)`;
+
+  }
+
+});
+
+/* ========================= */
+/* FUTURO */
+/* ========================= */
+
+function iniciarSequenciaFuturo(){
+
+  let year = 2025;
+
+  const years =
+  document.getElementById("yearsText");
+
+  const interval = setInterval(() => {
+
+    year += Math.floor(Math.random() * 3) + 1;
+
+    years.textContent = year;
+
+  }, 140);
+
+  setTimeout(() => {
+
+    clearInterval(interval);
+
+    irPara("tela-envelope");
+
+  }, 8500);
+
+}
+
+/* ========================= */
+/* ENVELOPE */
+/* ========================= */
+
+document
+.getElementById("envelope")
+.onclick = () => {
+
+  document
+  .querySelector(".envelope-flap")
+  .style.transform = "rotateX(180deg)";
+
+  setTimeout(() => {
+
+    irPara("tela-carta");
+
+    iniciarCarta();
+
+  }, 1400);
+
+};
+
+/* ========================= */
+/* CARTA */
+/* ========================= */
+
+const textoCarta =
+`Oi amor, parabéns pelos seus 50 anos.
+
+Hoje eu acordei mais cedo só pra te escrever isso, como venho fazendo há anos no seu aniversário. É engraçado pensar que lá atrás, quando você fez 26, eu já tentava imaginar como seria te amar por tanto tempo… e ainda assim, eu não fazia ideia de como tudo isso ia crescer.
+Eu te amo do mesmo jeito que naquele dia em que você me pediu em namoro enquanto eu dormia — e ainda rio quando lembro da minha cara confusa tentando entender se aquilo era sonho ou se era só você sendo você.
+
+A nossa vida virou exatamente o tipo de coisa que a gente prometia em voz baixa, sem saber se um dia ia dar certo.
+Nosso 1º apartamento em Paris ainda existe na nossa memória como o começo de tudo — a gente era tão incerto, tão inseguro, cheio de sonhos e de uma vontade enorme de fazer tudo acontecer. E hoje, quando olho pra nossa casa de férias em Floripa, enquanto tomamos café perto do mar no sul da França, eu sinto orgulho de nós dois. De tudo o que construímos sem deixar os nossos sonhos virarem só sonhos.
+
+Os nossos filhos cresceram cercados de vida, risadas e patas correndo pela casa. A nossa família sempre teve esse jeito meio caótico, barulhento e cheio de amor.
+A gente conseguiu ver o mundo inteiro juntos, mas o mais bonito ainda é voltar pra casa e saber que é com você que eu volto.
+
+Esse ano faz 28 anos que a gente começou tudo isso. E mesmo depois de tanto tempo, eu ainda acho que não existe história de amor mais bonita do que a nossa — não porque ela foi perfeita, mas porque ela foi nossa em cada detalhe.
+Se eu pudesse voltar no tempo, eu não mudaria nada. Só iria mais rápido até você.
+
+Te amo. Sempre.`;
+
+function iniciarCarta(){
+
+  const el =
+  document.getElementById("typedLetter");
+
+  el.textContent = "";
+
+  let i = 0;
+
+  const interval = setInterval(() => {
+
+    el.textContent += textoCarta[i];
+
+    i++;
+
+    if(i >= textoCarta.length){
+
+      clearInterval(interval);
+
+    }
+
+  }, 38);
+
+}
+ 
+let vidasJ3 = 3;
+let horas = 0;
+let tempoJ3 = 60;
+let jogoRodando = false;
+let spawnTimeout;
+
+function iniciarJogo3(){
+
+  irPara("tela-jogo3");
+
+  vidasJ3 = 3;
+  horas = 0;
+  tempoJ3 = 60;
+  jogoRodando = true;
+
+  atualizarHUD();
+
+  spawnLoop();
+  timerJ3();
+}
+
+function atualizarHUD(){
+
+  document.getElementById("vidasJ3").textContent =
+    "❤️".repeat(vidasJ3);
+
+  document.getElementById("horasJ3").textContent =
+    `⏳ ${horas} / 15`;
+}
+
+function timerJ3(){
+
+  const t = setInterval(() => {
+
+    if(!jogoRodando) return clearInterval(t);
+
+    tempoJ3--;
+
+    if(tempoJ3 <= 0){
+      clearInterval(t);
+      verificarVitoriaJ3();
+    }
+
+    if(vidasJ3 <= 0){
+    clearInterval(t);
+    fimDeJogoJ3();
+    }
+
+  },1000);
+}
+
+function spawnLoop(){
+
+  if(!jogoRodando) return;
+
+  criarItemJ3();
+
+  spawnTimeout = setTimeout(spawnLoop, 900);
+}
+
+function criarItemJ3(){
+
+  const gameArea = document.getElementById("gameArea");
+
+  const item = document.createElement("div");
+
+  const tipo = Math.random();
+
+  if(tipo < 0.5){
+    item.textContent = "⏳";
+    item.dataset.tipo = "hora";
+  }
+  else if(tipo < 0.75){
+    item.textContent = "🛜";
+    item.dataset.tipo = "wifi";
+  }
+  else{
+    item.textContent = "🪫";
+    item.dataset.tipo = "bateria";
+  }
+
+  item.style.position = "absolute";
+  item.style.left = Math.random() * 90 + "%";
+  item.style.top = "0px";
+  item.style.fontSize = "30px";
+
+  gameArea.appendChild(item);
+
+  cair(item);
+}
+
+function cair(item){
+
+  let y = 0;
+
+  const fall = setInterval(() => {
+
+    if(!jogoRodando){
+      clearInterval(fall);
+      return;
+    }
+
+    y += 4;
+    item.style.top = y + "px";
+
+    const gameArea = document.getElementById("gameArea");
+    const h = gameArea.clientHeight;
+
+    if(y > h - 80){
+      item.remove();
+      clearInterval(fall);
+      return;
+    }
+
+    verificarColisao(item, fall);
+
+  },30);
+}
+
+function verificarColisao(item, fall){
+
+  const player = document.getElementById("player");
+
+  const p = player.getBoundingClientRect();
+  const i = item.getBoundingClientRect();
+
+  if(
+    i.left < p.right &&
+    i.right > p.left &&
+    i.top < p.bottom &&
+    i.bottom > p.top
+  ){
+
+    if(item.dataset.tipo === "hora"){
+      horas++;
+    } else {
+      vidasJ3--;
+      hitEffect();
+    }
+
+    item.remove();
+    clearInterval(fall);
+
+    atualizarHUD();
+
+    verificarEstadoJogo();
+  }
+}
+
+function verificarEstadoJogo(){
+
+  if(vidasJ3 <= 0){
+    fimDeJogoJ3(false);
+  }
+
+  if(horas >= 15){
+    verificarVitoriaJ3();
+  }
+}
+
+function verificarVitoriaJ3(){
+
+  if(!jogoRodando) return;
+
+  jogoRodando = false;
+
+  mostrarRecompensaj3();
+
+}
+
+function fimDeJogoJ3(){
+
+  irPara("tela-gameover");
+
+  document.getElementById("retryBtn").onclick = () => {
+    iniciarJogo3();
+  };
+}
+
+document.addEventListener("mousemove", (e) => {
+
+  const player = document.getElementById("player");
+  const gameArea = document.getElementById("gameArea");
+
+  const rect = gameArea.getBoundingClientRect();
+
+  let x = e.clientX - rect.left;
+
+  // limita dentro da tela
+  x = Math.max(0, Math.min(rect.width, x));
+
+  player.style.left = x + "px";
+
+});
+
+function hitEffect(){
+
+  const game = document.getElementById("tela-jogo3");
+
+  // FLASH
+  const flash = document.createElement("div");
+  flash.classList.add("flash-hit");
+  game.appendChild(flash);
+
+  setTimeout(() => flash.remove(), 250);
+
+  // SHAKE
+  game.classList.add("shake");
+
+  setTimeout(() => {
+    game.classList.remove("shake");
+  }, 300);
+}
+
+let callSeconds = 0;
+let callInterval;
+let ringtone;
+let voiceAudio;
+
+function iniciarRecompensa3(){
+
+  irPara("tela-recompensa3");
+
+  const status = document.getElementById("callStatus");
+
+  // 🔊 toque de chamada
+  ringtone = new Audio("images/ringtone.mp3");
+  ringtone.loop = true;
+  ringtone.play();
+
+  status.textContent = "📞 chamando...";
+
+  // depois de 5 segundos atende
+  setTimeout(() => {
+    atenderChamada();
+  }, 5000);
+}
+
+function atenderChamada(){
+
+  const status =
+  document.getElementById("callStatus");
+
+  status.textContent =
+  "🔉 chamada atendida";
+
+  // parar ringtone
+  if(ringtone){
+    ringtone.pause();
+    ringtone.currentTime = 0;
+  }
+
+  // áudio seu
+  voiceAudio =
+  new Audio("images/sua-voz.mp3");
+
+  voiceAudio.play();
+
+  iniciarContador();
+
+  // quando o áudio terminar
+  voiceAudio.onended = () => {
+
+    status.textContent =
+    "📴 chamada encerrada";
+
+    setTimeout(() => {
+
+      irPara("tela-bolo");
+
+      criarVelas();
+
+    }, 1500);
+
+  };
+
+}
+
+function iniciarContador(){
+
+  const timer = document.getElementById("callTimer");
+
+  callSeconds = 0;
+
+  callInterval = setInterval(() => {
+
+    callSeconds++;
+
+    let min = String(Math.floor(callSeconds / 60)).padStart(2,'0');
+    let sec = String(callSeconds % 60).padStart(2,'0');
+
+    timer.textContent = `${min}:${sec}`;
+
+  }, 1000);
+
+}
+
+function mostrarRecompensaj3(){
+
+  const overlay =
+  document.getElementById("j3RewardOverlay");
+
+  overlay.classList.add("reward-visible");
+
+  soltarConfete();
+
+  setTimeout(() => {
+
+    overlay.classList.remove("reward-visible");
+
+    irPara("tela-recompensa3");
+
+    iniciarRecompensa3();
+
+  }, 2500);
+
+}
+ 
+function assoprarVelas(){
+
+  const fogos =
+  document.querySelectorAll(".fogo");
+
+  fogos.forEach(f => {
+
+    f.textContent = "💨";
+
+    f.style.animation = "none";
+
+  });
+
+  setTimeout(() => {
+
+    irPara("tela-cronometro");
+
+    iniciarCronometro();
+
+  }, 2000);
+
+}
+
+function iniciarCronometro(){
+
+  const alvo =
+  new Date("2026-07-20T06:55:00");
+
+  setInterval(() => {
+
+    const agora = new Date();
+
+    const diferenca = alvo - agora;
+
+    const dias =
+    Math.floor(diferenca / (1000 * 60 * 60 * 24));
+
+    const horas =
+    Math.floor((diferenca / (1000 * 60 * 60)) % 24);
+
+    const minutos =
+    Math.floor((diferenca / (1000 * 60)) % 60);
+
+    const segundos =
+    Math.floor((diferenca / 1000) % 60);
+
+    document.getElementById("contadorReencontro")
+    .textContent =
+    `${dias} : ${horas} : ${minutos} : ${segundos}`;
+
+  },1000);
+}
+
+
+ </script>
+
+</body>
+</html>
